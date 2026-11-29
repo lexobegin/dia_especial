@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Un día especial 🎂</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', 'Comic Sans MS', sans-serif;
+    background: linear-gradient(180deg, #a8e6ff 0%, #ffe6f2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+
+  .story-container {
+    max-width: 620px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 24px;
+    padding: 30px 24px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Escena visual */
+  .scene {
+    margin-bottom: 18px;
+    height: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    transition: transform 0.4s ease;
+  }
+
+  .scene .char {
+    display: inline-flex;
+    align-items: flex-end;
+    animation: bounce 1.8s infinite ease-in-out;
+    transform-origin: bottom center;
+  }
+
+  .scene .char:nth-child(2) { animation-delay: 0.2s; }
+  .scene .char:nth-child(3) { animation-delay: 0.4s; }
+
+  .scene svg {
+    display: block;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* Texto de la historia */
+  .story-text {
+    font-size: 1.22rem;
+    line-height: 1.7;
+    color: #333;
+    min-height: 110px;
+    margin-bottom: 22px;
+    transition: opacity 0.4s ease;
+  }
+
+  .story-text.fade-out { opacity: 0; }
+  .story-text.fade-in { opacity: 1; }
+
+  .highlight {
+    color: #e91e63;
+    font-weight: 700;
+  }
+
+  /* Barra de progreso */
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff9a9e, #fad0c4);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+
+  /* Botones */
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    border: none;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,0.15); }
+  button:active { transform: scale(0.96); }
+
+  .btn-main {
+    background: linear-gradient(135deg, #ff6b9d, #ff9a9e);
+    color: #fff;
+  }
+
+  .btn-secondary {
+    background: #f0f0f0;
+    color: #555;
+  }
+
+  .btn-secondary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Botón de música flotante */
+  .music-toggle {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 1000;
+    font-size: 1.3rem;
+    padding: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .music-toggle.playing {
+    background: linear-gradient(135deg, #ff6b9d, #ff9a9e);
+    color: #fff;
+    animation: spinNote 3s linear infinite;
+  }
+
+  @keyframes spinNote {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  /* Confeti */
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  @keyframes fall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(110vh) rotate(720deg); }
+  }
+
+  /* Pastel animado al final */
+  .cake-celebration {
+    animation: pulse 1.5s infinite ease-in-out;
+    display: inline-block;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  /* Mensaje final */
+  .final-message {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #e91e63;
+    margin-top: 10px;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  .final-message.show { opacity: 1; }
+
+  /* Botón reiniciar */
+  #restartBtn {
+    display: none;
+    margin: 16px auto 0;
+    background: linear-gradient(135deg, #6bcBff, #a8e6cf);
+    color: #1a5276;
+  }
+
+  #restartBtn.show { display: inline-flex; }
+
+  @media (max-width: 420px) {
+    .scene svg { width: 60px; height: auto; }
+    .scene { height: 95px; gap: 10px; }
+    .story-text { font-size: 1.05rem; }
+    button { padding: 10px 18px; font-size: 0.92rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="story-container">
+  <div class="scene" id="scene"></div>
+
+  <div class="story-text fade-in" id="storyText">
+    ¡Hoy es un día muy especial!
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-secondary" id="prevBtn" disabled>← Atrás</button>
+    <button class="btn-main" id="nextBtn">Siguiente →</button>
+  </div>
+
+  <button id="restartBtn">↺ Volver a empezar</button>
+</div>
+
+<script>
+/* ============================================
+   ILUSTRACIONES SVG (sin cambios)
+   ============================================ */
+const SVG = {
+  girl: (size = 78) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="38" rx="24" ry="22" fill="#6b4226"/>
+      <circle cx="50" cy="40" r="20" fill="#ffdab9"/>
+      <path d="M30 38 Q50 18 70 38 Q68 30 50 26 Q32 30 30 38 Z" fill="#6b4226"/>
+      <circle cx="43" cy="42" r="2.6" fill="#333"/>
+      <circle cx="57" cy="42" r="2.6" fill="#333"/>
+      <circle cx="43.8" cy="41.2" r="0.9" fill="#fff"/>
+      <circle cx="57.8" cy="41.2" r="0.9" fill="#fff"/>
+      <circle cx="38" cy="48" r="3" fill="#ffb3c1" opacity="0.7"/>
+      <circle cx="62" cy="48" r="3" fill="#ffb3c1" opacity="0.7"/>
+      <path d="M44 50 Q50 55 56 50" stroke="#c0392b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M35 62 Q50 58 65 62 L72 92 Q50 100 28 92 Z" fill="#ff6b9d"/>
+      <rect x="46" y="56" width="8" height="8" fill="#ffdab9"/>
+    </svg>`,
+  baby: (size = 66) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="40" rx="23" ry="21" fill="#d9a441"/>
+      <circle cx="50" cy="42" r="21" fill="#ffdab9"/>
+      <circle cx="26" cy="46" r="6" fill="#d9a441"/>
+      <circle cx="74" cy="46" r="6" fill="#d9a441"/>
+      <path d="M30 40 Q50 20 70 40 Q67 32 50 28 Q33 32 30 40 Z" fill="#d9a441"/>
+      <circle cx="42" cy="44" r="3.2" fill="#333"/>
+      <circle cx="58" cy="44" r="3.2" fill="#333"/>
+      <circle cx="43" cy="43" r="1.1" fill="#fff"/>
+      <circle cx="59" cy="43" r="1.1" fill="#fff"/>
+      <circle cx="36" cy="51" r="3.4" fill="#ffb3c1" opacity="0.8"/>
+      <circle cx="64" cy="51" r="3.4" fill="#ffb3c1" opacity="0.8"/>
+      <path d="M43 54 Q50 59 57 54" stroke="#c0392b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M36 66 Q50 62 64 66 L70 94 Q50 100 30 94 Z" fill="#ffd93d"/>
+      <rect x="46" y="60" width="8" height="8" fill="#ffdab9"/>
+    </svg>`,
+  bed: (size = 70) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="12" y="58" width="76" height="22" rx="6" fill="#8fb3d9"/>
+      <rect x="12" y="52" width="76" height="12" rx="4" fill="#e8f1fb"/>
+      <rect x="14" y="42" width="20" height="18" rx="5" fill="#fff"/>
+      <rect x="8" y="78" width="8" height="16" rx="2" fill="#6b8fb3"/>
+      <rect x="84" y="78" width="8" height="16" rx="2" fill="#6b8fb3"/>
+      <circle cx="70" cy="56" r="5" fill="#ffd93d"/>
+      <circle cx="80" cy="56" r="5" fill="#ff9a9e"/>
+    </svg>`,
+  heart: (size = 60) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 86 C20 60 8 42 8 30 C8 16 20 8 32 8 C40 8 47 13 50 20 C53 13 60 8 68 8 C80 8 92 16 92 30 C92 42 80 60 50 86 Z" fill="#ff6b9d" stroke="#e91e63" stroke-width="2"/>
+      <circle cx="35" cy="30" r="4" fill="#ffd1dc" opacity="0.8"/>
+    </svg>`,
+  pool: (size = 80) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="6" y="30" width="88" height="60" rx="10" fill="#8fd3f4"/>
+      <path d="M6 42 Q20 32 34 42 T62 42 T90 42 L90 90 Q50 96 6 90 Z" fill="#4fc3f7"/>
+      <path d="M10 58 Q24 50 38 58 T66 58 T94 58" stroke="#e0f7ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M10 72 Q24 64 38 72 T66 72 T94 72" stroke="#e0f7ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="30" cy="24" r="8" fill="#ffd93d"/>
+    </svg>`,
+  wow: (size = 60) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="40" fill="#ffd93d"/>
+      <circle cx="36" cy="42" r="5" fill="#333"/>
+      <circle cx="64" cy="42" r="5" fill="#333"/>
+      <ellipse cx="50" cy="68" rx="9" ry="12" fill="#c0392b"/>
+      <circle cx="32" cy="58" r="5" fill="#ff9a9e" opacity="0.8"/>
+      <circle cx="68" cy="58" r="5" fill="#ff9a9e" opacity="0.8"/>
+    </svg>`,
+  party: (size = 60) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M20 80 L50 20 L80 80 Z" fill="#ff6b9d"/>
+      <path d="M20 80 L50 20 L50 80 Z" fill="#ff9a9e"/>
+      <circle cx="70" cy="22" r="4" fill="#ffd93d"/>
+      <circle cx="82" cy="34" r="3" fill="#6bcBff"/>
+      <circle cx="60" cy="14" r="3" fill="#a8e6cf"/>
+    </svg>`,
+  bag: (size = 66) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="18" y="40" width="64" height="48" rx="8" fill="#ff9a9e"/>
+      <path d="M36 40 Q36 22 50 22 Q64 22 64 40" stroke="#e91e63" stroke-width="4" fill="none"/>
+      <rect x="18" y="54" width="64" height="6" fill="#e91e63" opacity="0.5"/>
+      <circle cx="50" cy="57" r="4" fill="#ffd93d"/>
+    </svg>`,
+  splash: (size = 66) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 12 C40 32 30 42 30 56 C30 70 39 80 50 80 C61 80 70 70 70 56 C70 42 60 32 50 12 Z" fill="#4fc3f7"/>
+      <circle cx="34" cy="30" r="4" fill="#8fd3f4"/>
+      <circle cx="68" cy="26" r="3" fill="#8fd3f4"/>
+      <circle cx="74" cy="44" r="4" fill="#8fd3f4"/>
+      <circle cx="26" cy="50" r="3" fill="#8fd3f4"/>
+    </svg>`,
+  happy: (size = 60) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="40" fill="#ffd93d"/>
+      <path d="M30 42 Q38 34 46 42" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M54 42 Q62 34 70 42" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M34 60 Q50 76 66 60 Q50 66 34 60 Z" fill="#c0392b"/>
+      <circle cx="30" cy="56" r="4" fill="#ff9a9e" opacity="0.8"/>
+      <circle cx="70" cy="56" r="4" fill="#ff9a9e" opacity="0.8"/>
+    </svg>`,
+  food: (size = 66) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="60" r="26" fill="#fff" stroke="#ddd" stroke-width="2"/>
+      <circle cx="42" cy="52" r="4" fill="#e74c3c"/>
+      <circle cx="58" cy="56" r="4" fill="#e74c3c"/>
+      <circle cx="48" cy="68" r="4" fill="#e74c3c"/>
+      <path d="M34 26 Q50 14 66 26 Q60 34 50 34 Q40 34 34 26 Z" fill="#a8e6cf"/>
+    </svg>`,
+  cake: (size = 110) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <rect x="20" y="70" width="80" height="34" rx="6" fill="#f8b4c4"/>
+      <rect x="20" y="60" width="80" height="14" rx="6" fill="#ffd1dc"/>
+      <path d="M20 60 Q30 52 40 60 Q50 52 60 60 Q70 52 80 60 Q90 52 100 60" stroke="#fff" stroke-width="4" fill="none"/>
+      <rect x="56" y="40" width="8" height="22" fill="#fff"/>
+      <rect x="56" y="40" width="8" height="4" fill="#e91e63"/>
+      <ellipse cx="60" cy="38" rx="4" ry="7" fill="#ff9a00"/>
+      <ellipse cx="60" cy="36" rx="2" ry="4" fill="#ffd93d"/>
+    </svg>`,
+  candle: (size = 60) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="42" y="40" width="16" height="46" rx="4" fill="#ffd1dc"/>
+      <rect x="42" y="40" width="16" height="6" fill="#e91e63"/>
+      <ellipse cx="50" cy="30" rx="7" ry="12" fill="#ff9a00"/>
+      <ellipse cx="50" cy="28" rx="4" ry="7" fill="#ffd93d"/>
+      <ellipse cx="50" cy="26" rx="2" ry="4" fill="#fff8e1"/>
+    </svg>`,
+  hug: (size = 70) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="36" cy="38" r="18" fill="#ffdab9"/>
+      <circle cx="64" cy="38" r="18" fill="#ffdab9"/>
+      <path d="M22 30 Q36 12 50 30 Q36 22 22 30 Z" fill="#6b4226"/>
+      <path d="M50 30 Q64 12 78 30 Q64 22 50 30 Z" fill="#d9a441"/>
+      <circle cx="30" cy="40" r="2" fill="#333"/>
+      <circle cx="42" cy="40" r="2" fill="#333"/>
+      <circle cx="58" cy="40" r="2" fill="#333"/>
+      <circle cx="70" cy="40" r="2" fill="#333"/>
+      <path d="M28 46 Q36 50 44 46" stroke="#c0392b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M56 46 Q64 50 72 46" stroke="#c0392b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M20 70 Q50 58 80 70 L80 92 Q50 98 20 92 Z" fill="#ff6b9d"/>
+      <path d="M80 70 Q50 58 20 70 L20 92 Q50 98 80 92 Z" fill="#ffd93d" opacity="0.85"/>
+      <path d="M50 74 C44 66 36 68 36 76 C36 84 50 92 50 92 C50 92 64 84 64 76 C64 68 56 66 50 74 Z" fill="#fff"/>
+    </svg>`,
+  swim: (size = 66) => `
+    <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="30" cy="30" r="10" fill="#8fd3f4" opacity="0.8"/>
+      <circle cx="55" cy="22" r="7" fill="#8fd3f4" opacity="0.8"/>
+      <circle cx="72" cy="38" r="9" fill="#8fd3f4" opacity="0.8"/>
+      <circle cx="40" cy="52" r="6" fill="#8fd3f4" opacity="0.8"/>
+      <path d="M10 78 Q25 68 40 78 T70 78 T100 78" stroke="#4fc3f7" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </svg>`
+};
+
+/* ============================================
+   HISTORIA — nombres cambiados: Valentina y Emma
+   Cada escena tiene 'ambient': nombre del sonido
+   ============================================ */
+const story = [
+  {
+    text: '¡Hoy es un día muy especial! Es el cumpleaños de <span class="highlight">Ale</span>. 🎉',
+    scene: [SVG.girl, SVG.baby],
+    ambient: 'fanfare'
+  },
+  {
+    text: 'Pau se despierta temprano, muy emocionada, y corre a despertar a su hermana <span class="highlight">Ale</span>.',
+    scene: [SVG.girl, SVG.bed, SVG.baby],
+    ambient: 'bells'
+  },
+  {
+    text: 'Son inseparables. Pau, siempre sigue a su hermana mayor a todas partes. 💕',
+    scene: [SVG.girl, SVG.heart, SVG.baby],
+    ambient: 'twotones'
+  },
+  {
+    text: 'Su mamá les cuenta el plan del día: <span class="highlight">¡van a ir a la piscina!</span>',
+    scene: [SVG.girl, SVG.pool, SVG.baby],
+    ambient: 'gliss'
+  },
+  {
+    text: 'Las dos saltan de alegría. Pau grita: -¡Yupi! ¡Vamos a nadar juntas! 🏊‍♀️',
+    scene: [SVG.girl, SVG.party, SVG.baby],
+    ambient: 'hops'
+  },
+  {
+    text: 'Preparan sus trajes de baño, las toallas y sus flotadores de colores. 🩱',
+    scene: [SVG.girl, SVG.bag, SVG.baby],
+    ambient: 'sparkle'
+  },
+  {
+    text: 'En la piscina, Ale quiere nadar como una sirena y Pau la imita con sus flotadores. 🌊',
+    scene: [SVG.girl, SVG.splash, SVG.baby],
+    ambient: 'bubbles'
+  },
+  {
+    text: 'Juegan a hacer burbujas, a saltar y a chapotear. La risa de las dos llena todo el lugar. 😄',
+    scene: [SVG.girl, SVG.swim, SVG.baby],
+    ambient: 'giggle'
+  },
+  {
+    text: 'Después de tanto nadar, llega la hora de la merienda: fruta, galletas y helados para las dos. 🍓',
+    scene: [SVG.girl, SVG.food, SVG.baby],
+    ambient: 'sweet'
+  },
+  {
+    text: 'Ya en casa, por la noche, toda la familia se reúne alrededor de un torta. 🎂',
+    scene: [SVG.girl, SVG.cake, SVG.baby],
+    ambient: 'warmchord'
+  },
+  {
+    text: 'Ale pide un deseo en silencio... y sopla las velitas. ✨',
+    scene: [SVG.girl, SVG.candle, SVG.baby],
+    ambient: 'blow'
+  },
+  {
+    text: 'Pau la abraza fuerte y le dice: -¡Feliz cumpleaños, hermana! Te quiero mucho. 💖',
+    scene: [SVG.hug],
+    ambient: 'twotones'
+  }
+];
+
+/* ============================================
+   ESTADO Y DOM
+   ============================================ */
+let currentIndex = 0;
+const totalSteps = story.length;
+const sceneEl = document.getElementById('scene');
+const storyTextEl = document.getElementById('storyText');
+const progressFill = document.getElementById('progressFill');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const restartBtn = document.getElementById('restartBtn');
+
+/* ============================================
+   AUDIO: contexto compartido
+   ============================================ */
+let audioCtx = null;
+function getAudioCtx() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+/* ============================================
+   SONIDOS AMBIENTALES POR ESCENA
+   Cada función genera un breve motivo musical.
+   ============================================ */
+function playNote(freq, startTime, duration, volume = 0.18, type = 'sine', harmonic = 0.2) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, startTime);
+
+  gain.gain.setValueAtTime(0, startTime);
+  gain.gain.linearRampToValueAtTime(volume, startTime + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(startTime);
+  osc.stop(startTime + duration);
+
+  // Armónico brillante opcional (campanita)
+  if (harmonic > 0) {
+    const osc2 = audioCtx.createOscillator();
+    const gain2 = audioCtx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(freq * 2, startTime);
+    gain2.gain.setValueAtTime(0, startTime);
+    gain2.gain.linearRampToValueAtTime(volume * harmonic, startTime + 0.01);
+    gain2.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 0.7);
+    osc2.connect(gain2);
+    gain2.connect(audioCtx.destination);
+    osc2.start(startTime);
+    osc2.stop(startTime + duration * 0.7);
+  }
+}
+
+const ambientSounds = {
+  // 1. Fanfarria alegre ascendente (cumpleaños)
+  fanfare() {
+    const t = audioCtx.currentTime + 0.05;
+    const notes = [523.25, 659.25, 783.99, 1046.50]; // Do Mi Sol Do
+    notes.forEach((f, i) => {
+      playNote(f, t + i * 0.14, 0.45, 0.16, 'triangle', 0.3);
+    });
+    // Acorde final brillante
+    [523.25, 659.25, 783.99].forEach(f => playNote(f, t + 0.6, 0.7, 0.10, 'sine', 0.4));
+  },
+
+  // 2. Campanitas suaves (despertar)
+  bells() {
+    const t = audioCtx.currentTime + 0.05;
+    const notes = [1046.50, 1318.51, 1567.98, 1318.51]; // Do6 Mi6 Sol6 Mi6
+    notes.forEach((f, i) => {
+      playNote(f, t + i * 0.13, 0.5, 0.10, 'sine', 0.5);
+    });
+  },
+
+  // 3. Dos notas que se abrazan (Mi–Do)
+  twotones() {
+    const t = audioCtx.currentTime + 0.05;
+    playNote(659.25, t, 0.55, 0.16, 'sine', 0.3);
+    playNote(523.25, t + 0.22, 0.65, 0.16, 'sine', 0.3);
+  },
+
+  // 4. Glissando ascendente brillante (piscina)
+  gliss() {
+    const t = audioCtx.currentTime + 0.05;
+    const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+    scale.forEach((f, i) => {
+      playNote(f, t + i * 0.07, 0.28, 0.10, 'sine', 0.35);
+    });
+  },
+
+  // 5. Saltitos staccato (alegría)
+  hops() {
+    const t = audioCtx.currentTime + 0.05;
+    const pattern = [523.25, 783.99, 523.25, 783.99, 1046.50];
+    pattern.forEach((f, i) => {
+      playNote(f, t + i * 0.12, 0.16, 0.16, 'triangle', 0.2);
+    });
+  },
+
+  // 6. Tintineo rápido (preparar cosas)
+  sparkle() {
+    const t = audioCtx.currentTime + 0.05;
+    const notes = [1318.51, 1567.98, 1318.51, 1567.98, 2093.00];
+    notes.forEach((f, i) => {
+      playNote(f, t + i * 0.07, 0.22, 0.08, 'sine', 0.5);
+    });
+  },
+
+  // 7. Burbujas (nadar) — notas cortas agudas aleatorias
+  bubbles() {
+    const t = audioCtx.currentTime + 0.05;
+    const notes = [880.00, 1046.50, 783.99, 987.77, 1174.66, 880.00];
+    notes.forEach((f, i) => {
+      playNote(f, t + i * 0.09, 0.18, 0.09, 'sine', 0.4);
+    });
+  },
+
+  // 8. Risa musical (jugar) — notas saltarinas
+  giggle() {
+    const t = audioCtx.currentTime + 0.05;
+    const notes = [783.99, 1046.50, 880.00, 1046.50, 987.77, 1174.66];
+    notes.forEach((f, i) => {
+      playNote(f, t + i * 0.08, 0.14, 0.13, 'triangle', 0.25);
+    });
+  },
+
+  // 9. Notas dulces (merienda) — Fa La Do
+  sweet() {
+    const t = audioCtx.currentTime + 0.05;
+    playNote(698.46, t, 0.4, 0.14, 'sine', 0.3);
+    playNote(880.00, t + 0.15, 0.4, 0.14, 'sine', 0.3);
+    playNote(1046.50, t + 0.3, 0.55, 0.14, 'sine', 0.3);
+  },
+
+  // 10. Acorde cálido (pastel en familia)
+  warmchord() {
+    const t = audioCtx.currentTime + 0.05;
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      playNote(f, t + i * 0.04, 0.9, 0.10, 'sine', 0.2);
+    });
+  },
+
+  // 11. Soplo (velitas) — nota descendente + ruido suave
+  blow() {
+    const t = audioCtx.currentTime + 0.05;
+    // Nota descendente
+    playNote(1046.50, t, 0.5, 0.12, 'sine', 0.3);
+    playNote(783.99, t + 0.15, 0.5, 0.10, 'sine', 0.3);
+    playNote(523.25, t + 0.3, 0.6, 0.08, 'sine', 0.3);
+    // Ruido de soplo (buffer de ruido blanco)
+    const bufferSize = audioCtx.sampleRate * 0.4;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0, t + 0.35);
+    noiseGain.gain.linearRampToValueAtTime(0.06, t + 0.4);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.75);
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 800;
+    filter.Q.value = 0.8;
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(audioCtx.destination);
+    noise.start(t + 0.35);
+    noise.stop(t + 0.8);
+  }
+};
+
+function playAmbient(name) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const fn = ambientSounds[name];
+  if (fn) fn();
+}
+
+/* ============================================
+   RENDER
+   ============================================ */
+function renderStep(index, animate = true, playSound = true) {
+  const step = story[index];
+
+  const updateContent = () => {
+    sceneEl.innerHTML = '';
+    step.scene.forEach((svgFn, i) => {
+      const wrapper = document.createElement('span');
+      wrapper.className = 'char';
+      wrapper.style.animationDelay = `${i * 0.15}s`;
+      wrapper.innerHTML = svgFn();
+      sceneEl.appendChild(wrapper);
+    });
+    storyTextEl.innerHTML = step.text;
+    progressFill.style.width = `${((index + 1) / totalSteps) * 100}%`;
+    prevBtn.disabled = index === 0;
+    nextBtn.textContent = index === totalSteps - 1 ? '¡Celebrar! 🎉' : 'Siguiente →';
+    nextBtn.style.display = 'inline-flex';
+    prevBtn.style.display = 'inline-flex';
+    restartBtn.classList.remove('show');
+    storyTextEl.classList.remove('fade-out');
+    storyTextEl.classList.add('fade-in');
+
+    // Sonido ambiental de la escena
+    if (playSound && step.ambient) {
+      playAmbient(step.ambient);
+    }
+  };
+
+  if (animate) {
+    storyTextEl.classList.remove('fade-in');
+    storyTextEl.classList.add('fade-out');
+    setTimeout(updateContent, 300);
+  } else {
+    updateContent();
+  }
+}
+
+/* ============================================
+   NAVEGACIÓN
+   ============================================ */
+function nextStep() {
+  getAudioCtx(); // desbloquear audio en el primer clic
+  if (currentIndex < totalSteps - 1) {
+    currentIndex++;
+    renderStep(currentIndex);
+  } else {
+    showFinalCelebration();
+  }
+}
+function prevStep() {
+  getAudioCtx();
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderStep(currentIndex);
+  }
+}
+function restartStory() {
+  currentIndex = 0;
+  renderStep(0);
+  progressFill.style.width = `${(1 / totalSteps) * 100}%`;
+}
+
+/* ============================================
+   CELEBRACIÓN FINAL
+   ============================================ */
+function showFinalCelebration() {
+  sceneEl.innerHTML = '';
+  const wrapper = document.createElement('span');
+  wrapper.className = 'char';
+  wrapper.innerHTML = `<span class="cake-celebration">${SVG.cake(140)}</span>`;
+  sceneEl.appendChild(wrapper);
+  storyTextEl.innerHTML = '¡Feliz cumpleaños, Ale! 🎉<br><span style="font-size:1rem;color:#666;">Que la pases bonito este dia.</span>';
+  progressFill.style.width = '100%';
+  nextBtn.style.display = 'none';
+  prevBtn.style.display = 'none';
+  restartBtn.classList.add('show');
+  launchConfetti();
+  playHappyBirthday();
+}
+
+/* ============================================
+   CONFETI
+   ============================================ */
+function launchConfetti() {
+  const colors = ['#ff6b9d', '#ffd93d', '#6bcBff', '#a8e6cf', '#ff9a9e', '#c3a6ff'];
+  for (let i = 0; i < 60; i++) {
+    const confetti = document.createElement('div');
+    confetti.className = 'confetti';
+    confetti.style.left = Math.random() * 100 + 'vw';
+    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.animation = `fall ${2 + Math.random() * 2}s linear ${Math.random() * 1.5}s forwards`;
+    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    confetti.style.width = confetti.style.height = (6 + Math.random() * 8) + 'px';
+    document.body.appendChild(confetti);
+    setTimeout(() => confetti.remove(), 5000);
+  }
+}
+
+/* ============================================
+   CANCIÓN "FELIZ CUMPLEAÑOS" FINAL
+   ============================================ */
+function playHappyBirthday() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+
+  const melody = [
+    [261.63, 0.75], [261.63, 0.25], [293.66, 1], [261.63, 1], [349.23, 1], [329.63, 2],
+    [261.63, 0.75], [261.63, 0.25], [293.66, 1], [261.63, 1], [392.00, 1], [349.23, 2],
+    [261.63, 0.75], [261.63, 0.25], [523.25, 1], [440.00, 1], [349.23, 1], [329.63, 1], [293.66, 2],
+    [466.16, 0.75], [466.16, 0.25], [440.00, 1], [349.23, 1], [392.00, 1], [349.23, 2]
+  ];
+  const beatDuration = 0.42;
+  let startTime = ctx.currentTime + 0.3;
+
+  melody.forEach(([freq, beats]) => {
+    const duration = beats * beatDuration;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, startTime);
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(0.18, startTime + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration);
+    startTime += duration;
+  });
+}
+
+/* ============================================
+   EVENTOS
+   ============================================ */
+nextBtn.addEventListener('click', nextStep);
+prevBtn.addEventListener('click', prevStep);
+restartBtn.addEventListener('click', restartStory);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') nextStep();
+  if (e.key === 'ArrowLeft') prevStep();
+});
+
+/* ============================================
+   INICIALIZAR
+   ============================================ */
+// El primer render no suena (los navegadores bloquean audio sin interacción)
+renderStep(0, false, false);
+</script>
+
+</body>
+</html>
